@@ -1441,9 +1441,44 @@
     </div>
   </div>
 
+  <!-- MODALES LEGALES DISCRETOS (LEY 1581 & LEY 1480 COLOMBIA) -->
+  <div id="modalLegalPrivacy" class="modal whitelist-control">
+    <div class="glass-panel p-6 sm:p-8 rounded-3xl max-w-xl w-full text-left relative border-neon-cyan max-h-[85vh] overflow-y-auto">
+      <button onclick="closeModal('modalLegalPrivacy')" class="absolute top-4 right-4 text-gray-400 hover:text-white cursor-pointer"><i class="fa-solid fa-xmark text-xl"></i></button>
+      <h2 class="font-title text-3xl text-neon-cyan mb-2 tracking-wider">POLÍTICA DE TRATAMIENTO DE DATOS</h2>
+      <p class="text-[11px] text-gray-400 mb-4 uppercase tracking-widest">Ley 1581 de 2012 (Habeas Data) — Colombia</p>
+      <div class="space-y-3 text-xs sm:text-sm text-gray-300 leading-relaxed">
+        <p><strong class="text-white">Responsable del tratamiento:</strong> Ronald Moreno (Colombia). Canal de atención y ejercicio de derechos: <a href="mailto:ronaldf18@hotmail.com" class="text-neon-cyan underline">ronaldf18@hotmail.com</a>.</p>
+        <p><strong class="text-white">Datos que recolectamos:</strong> Esta aplicación web <strong>no exige registro ni cuenta de usuario</strong> y <strong>no utiliza cookies de rastreo, analítica ni publicidad</strong>. Únicamente guardamos preferencias locales en tu navegador (casos marcados como resueltos y estado de desbloqueo del Nivel 3). Si realizas un apoyo por <strong>Wompi</strong>, el pago es procesado directamente por Wompi bajo sus políticas de seguridad; si optas por <strong>Bre-B</strong> e incluyes tu correo en la nota de pago, dicho correo se usa exclusivamente para enviarte tu clave de acceso y atender soporte.</p>
+        <p><strong class="text-white">Derechos del titular:</strong> De acuerdo con la Ley 1581 de 2012, puedes conocer, actualizar, rectificar o solicitar la supresión de tus datos en cualquier momento escribiendo a <a href="mailto:ronaldf18@hotmail.com" class="text-neon-cyan underline">ronaldf18@hotmail.com</a>.</p>
+      </div>
+    </div>
+  </div>
+
+  <div id="modalLegalTerms" class="modal whitelist-control">
+    <div class="glass-panel p-6 sm:p-8 rounded-3xl max-w-xl w-full text-left relative border-neon-gold max-h-[85vh] overflow-y-auto">
+      <button onclick="closeModal('modalLegalTerms')" class="absolute top-4 right-4 text-gray-400 hover:text-white cursor-pointer"><i class="fa-solid fa-xmark text-xl"></i></button>
+      <h2 class="font-title text-3xl text-neon-gold mb-2 tracking-wider">TÉRMINOS Y CONDICIONES</h2>
+      <p class="text-[11px] text-gray-400 mb-4 uppercase tracking-widest">Ley 1480 de 2011 (Estatuto del Consumidor) — Colombia</p>
+      <div class="space-y-3 text-xs sm:text-sm text-gray-300 leading-relaxed">
+        <p><strong class="text-white">Titular y contacto:</strong> BlackStories es un proyecto digital independiente operado por Ronald Moreno en Colombia. Contacto de soporte y reclamos: <a href="mailto:ronaldf18@hotmail.com" class="text-neon-cyan underline">ronaldf18@hotmail.com</a>.</p>
+        <p><strong class="text-white">Acceso Nivel 3 y Extra:</strong> Los casos de Nivel 1 y Nivel 2 son gratuitos. El acceso a los expedientes de Nivel 3 y Extra se desbloquea mediante un apoyo voluntario a partir de <strong>$20.000 COP</strong> (pesos colombianos, valor final sin costos ocultos) procesado vía <strong>Wompi</strong> (con entrega inmediata de clave tras confirmación) o transferencia manual por <strong>Bre-B</strong>.</p>
+        <p><strong class="text-white">Derecho de retracto y reversión del pago (Ley 1480):</strong> Al tratarse de un contenido digital de acceso inmediato, una vez entregada y activada la clave aplican las condiciones legales de consumo digital; ante cualquier inconveniente técnico, fraude, operación no solicitada o cobro duplicado, puedes solicitar reversión del pago dentro de los 5 días hábiles siguientes escribiendo a <a href="mailto:ronaldf18@hotmail.com" class="text-neon-cyan underline">ronaldf18@hotmail.com</a> o ante tu entidad financiera.</p>
+        <p><strong class="text-white">Transparencia sobre IA y Propiedad Intelectual:</strong> El video demostrativo incluido en la sección "¿Cómo se juega?" emplea ilustraciones y locución generadas con inteligencia artificial. El diseño, código y curaduría de la plataforma pertenecen a su titular.</p>
+      </div>
+    </div>
+  </div>
+
   <!-- Footer -->
-  <footer class="bg-black/90 py-4 text-center text-xs text-gray-500 border-t border-white/10 relative z-40">
-    Diseñado & Creado por <strong class="text-neon-cyan">Ronald Moreno</strong> — Protección de Propiedad Intelectual ©
+  <footer class="bg-black/90 py-4 px-4 text-center text-xs text-gray-500 border-t border-white/10 relative z-40">
+    <div>Diseñado &amp; Creado por <strong class="text-neon-cyan">Ronald Moreno</strong> — Protección de Propiedad Intelectual ©</div>
+    <div class="mt-2 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[11px] text-gray-400 whitelist-control">
+      <button type="button" onclick="openModal('modalLegalPrivacy')" class="hover:text-neon-cyan transition-colors cursor-pointer">Política de Datos (Ley 1581)</button>
+      <span class="opacity-40">•</span>
+      <button type="button" onclick="openModal('modalLegalTerms')" class="hover:text-neon-gold transition-colors cursor-pointer">Términos y Condiciones (Ley 1480)</button>
+      <span class="opacity-40">•</span>
+      <a href="https://www.sic.gov.co" target="_blank" rel="noopener noreferrer" class="hover:text-white transition-colors">Superintendencia de Industria y Comercio (SIC)</a>
+    </div>
   </footer>
 
   <script type="module">
@@ -1582,6 +1617,15 @@
       return { level: 3, lvlText: 'NIVEL 3', lvlColor: 'neon-purple', premium: true };
     }
 
+    function sanitizeImageUrl(url) {
+      const val = typeof url === 'string' ? url.trim() : '';
+      if (!val) return '';
+      if (/^https:\/\//i.test(val)) return val.slice(0, 1500);
+      if (/^\.\//.test(val) && !val.includes('..')) return val.slice(0, 300);
+      if (/^data:image\/(png|jpeg|jpg|webp);base64,[A-Za-z0-9+/=]+$/i.test(val) && val.length <= 450000) return val;
+      return '';
+    }
+
     function normalizeCase(raw, idx) {
       const meta = getLevelMeta(raw.level);
       return {
@@ -1596,8 +1640,8 @@
         question: String(raw.question || '¿Qué ocurrió realmente?').trim(),
         solTitle: String(raw.solTitle || 'LA VERDAD OCULTA').trim(),
         solution: String(raw.solution || '').trim(),
-        imgCase: typeof raw.imgCase === 'string' ? raw.imgCase.trim() : '',
-        imgSol: typeof raw.imgSol === 'string' ? raw.imgSol.trim() : ''
+        imgCase: sanitizeImageUrl(raw.imgCase),
+        imgSol: sanitizeImageUrl(raw.imgSol)
       };
     }
 
@@ -1900,30 +1944,59 @@
       }
     };
 
+    let adminSessionKey = '';
+
+    async function verifyMasterKeyServerFirst(rawKey) {
+      const candidate = String(rawKey || '').trim();
+      if (!candidate) return { valid: false, error: 'Ingresa una clave.' };
+
+      // 1) En producción (Vercel), validar siempre en el servidor contra process.env.NIVEL3_CLAVE
+      try {
+        const resp = await fetch('/api/validar-clave', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({ code: candidate }),
+          cache: 'no-store'
+        });
+        if (resp.status === 429) {
+          return { valid: false, error: 'Demasiados intentos. Espera unos minutos e intenta de nuevo.' };
+        }
+        if (resp.status === 200 || resp.status === 401) {
+          const data = await resp.json().catch(() => ({}));
+          return { valid: !!data.valid, error: data.valid ? '' : 'Clave incorrecta.' };
+        }
+      } catch (_) {}
+
+      // 2) Respaldo offline / servidor estático local (sin clave en texto plano — comparación SHA-256)
+      try {
+        const digest = await sha256Hex(candidate);
+        const ok = ADMIN_KEY_HASHES.includes(digest);
+        return { valid: ok, error: ok ? '' : 'Clave incorrecta.' };
+      } catch (_) {
+        return { valid: false, error: 'No se pudo validar la clave.' };
+      }
+    }
+
     window.verifyAdminAuth = async function() {
       const input = document.getElementById('adminPasswordInput');
       const err = document.getElementById('adminAuthError');
       const raw = input ? input.value.trim() : '';
-      if (!raw) {
-        if (err) err.classList.remove('hidden');
-        return;
-      }
-      try {
-        const digest = await sha256Hex(raw);
-        if (ADMIN_KEY_HASHES.includes(digest)) {
-          if (err) err.classList.add('hidden');
-          closeModal('modalAdminAuth');
-          if (!casesData.some(c => c.id === adminSelectedId) && casesData[0]) {
-            adminSelectedId = casesData[0].id;
-          }
-          window.renderAdminList();
-          window.selectAdminCase(adminSelectedId);
-          openModal('modalAdminPanel');
-        } else {
-          if (err) err.classList.remove('hidden');
+      const check = await verifyMasterKeyServerFirst(raw);
+      if (check.valid) {
+        adminSessionKey = raw;
+        if (err) err.classList.add('hidden');
+        closeModal('modalAdminAuth');
+        if (!casesData.some(c => c.id === adminSelectedId) && casesData[0]) {
+          adminSelectedId = casesData[0].id;
         }
-      } catch (_) {
-        if (err) err.classList.remove('hidden');
+        window.renderAdminList();
+        window.selectAdminCase(adminSelectedId);
+        openModal('modalAdminPanel');
+      } else {
+        if (err) {
+          err.innerHTML = `<i class="fa-solid fa-triangle-exclamation mr-1"></i> ${escapeHtml(check.error || 'Clave incorrecta.')}`;
+          err.classList.remove('hidden');
+        }
       }
     };
 
@@ -1938,6 +2011,24 @@
       try { localStorage.setItem(STORAGE_KEY_CASES, JSON.stringify(casesData)); } catch (_) {}
       renderAllCasesAndIndex();
       window.renderAdminList();
+
+      // 1) Intentar guardado autenticado vía /api/guardar-casos (Vercel servidor)
+      if (adminSessionKey) {
+        try {
+          const resp = await fetch('/api/guardar-casos', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+            body: JSON.stringify({ code: adminSessionKey, cases: casesData }),
+            cache: 'no-store'
+          });
+          if (resp.ok) {
+            setAdminStatus(`${statusPrefix} • Guardado seguro en servidor y Firebase (${casesData.length} casos)`);
+            return;
+          }
+        } catch (_) {}
+      }
+
+      // 2) Respaldo directo en desarrollo local si no corre Vercel API
       try {
         await set(ref(db, 'stories'), casesData);
         setAdminStatus(`${statusPrefix} • Sincronizado en vivo con Firebase (${casesData.length} casos)`);
@@ -2756,7 +2847,7 @@
           document.getElementById('sherlockRoomCode').innerText = randomCode;
         }
 
-        document.getElementById('btnRoleStatus').innerHTML = `<i class="fa-solid fa-user-secret mr-1"></i> SHERLOCK: ${window.currentRoomCode}`;
+        document.getElementById('btnRoleStatus').innerHTML = `<i class="fa-solid fa-user-secret mr-1"></i> SHERLOCK: ${escapeHtml(window.currentRoomCode)}`;
         window.publishRoomStateToFirebase(window.location.hash || '#slide1', window.isSessionPaused, 0);
 
       } else {
@@ -2769,14 +2860,14 @@
     window.joinRoom = function() {
       const codeInput = document.getElementById('inputJoinCode');
       const code = codeInput ? codeInput.value.trim().toUpperCase() : '';
-      if (!code) {
-        alert("Por favor ingresa un código de sala válido (Ej: SHER-8492).");
+      if (!code || !/^[A-Z0-9-]{3,16}$/.test(code)) {
+        alert("Por favor ingresa un código de sala válido (solo letras, números y guion. Ej: SHER-8492).");
         return;
       }
       
       window.currentRoomCode = code;
       window.currentRole = 'detective';
-      document.getElementById('btnRoleStatus').innerHTML = `<i class="fa-solid fa-magnifying-glass mr-1"></i> DETECTIVE: ${window.currentRoomCode}`;
+      document.getElementById('btnRoleStatus').innerHTML = `<i class="fa-solid fa-magnifying-glass mr-1"></i> DETECTIVE: ${escapeHtml(window.currentRoomCode)}`;
       
       // Activate strict Detective mode & Scroll lockdown
       document.body.classList.add('role-detective');
@@ -2858,15 +2949,19 @@
       applyLevel3Unlock(false);
     }
 
-    window.checkCode = function() {
-      const code = document.getElementById('unlockCode').value.trim().toLowerCase();
-      if (code === 'ronin18') {
+    window.checkCode = async function() {
+      const inputEl = document.getElementById('unlockCode');
+      const errEl = document.getElementById('unlockError');
+      const code = inputEl ? inputEl.value.trim() : '';
+      const check = await verifyMasterKeyServerFirst(code);
+      if (check.valid) {
         applyLevel3Unlock(true);
-        document.getElementById('unlockError').classList.add('hidden');
+        if (errEl) errEl.classList.add('hidden');
         closeModal('modalUnlock');
         alert("¡Código Aceptado! Has desbloqueado los misterios máximos.");
-      } else {
-        document.getElementById('unlockError').classList.remove('hidden');
+      } else if (errEl) {
+        errEl.textContent = check.error || 'Código incorrecto. Recuerda que lo recibes al apoyar al creador.';
+        errEl.classList.remove('hidden');
       }
     };
 

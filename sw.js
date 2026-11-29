@@ -1,4 +1,4 @@
-const CACHE_NAME = 'blackstories-pwa-v11';
+const CACHE_NAME = 'blackstories-pwa-v12';
 
 const PRECACHE_URLS = [
   './',

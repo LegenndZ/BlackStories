@@ -9,12 +9,35 @@
  *  - WOMPI_ENV        : 'production' (por defecto) o 'sandbox'
  */
 
+const rateMap = new Map();
+const WINDOW_MS = 5 * 60 * 1000;
+const MAX_REQ = 30;
+
+function isRateLimited(ip) {
+  const now = Date.now();
+  const entry = rateMap.get(ip) || { count: 0, resetAt: now + WINDOW_MS };
+  if (now > entry.resetAt) {
+    entry.count = 0;
+    entry.resetAt = now + WINDOW_MS;
+  }
+  entry.count += 1;
+  rateMap.set(ip, entry);
+  return entry.count > MAX_REQ;
+}
+
 module.exports = async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'DENY');
   res.setHeader('Content-Type', 'application/json; charset=utf-8');
 
   if (req.method !== 'GET') {
     return res.status(405).json({ ok: false, error: 'Método no permitido. Usa GET.' });
+  }
+
+  const ip = String(req.headers['x-forwarded-for'] || req.socket?.remoteAddress || 'unknown').split(',')[0].trim();
+  if (isRateLimited(ip)) {
+    return res.status(429).json({ ok: false, approved: false, status: 'RATE_LIMITED', error: 'Demasiadas consultas. Intenta en unos minutos.' });
   }
 
   const rawId = typeof req.query?.id === 'string' ? req.query.id.trim() : '';
