@@ -1,19 +1,28 @@
 /**
  * Vercel Serverless Function: /api/guardar-casos
  * Guarda los casos del Panel Administrador en Firebase Realtime Database
- * únicamente después de validar la clave maestra en el servidor.
+ * únicamente después de validar la clave exclusiva ADMIN_CLAVE en el servidor.
  *
  * Variables de entorno en Vercel:
- *  - NIVEL3_CLAVE       : Clave maestra de administrador (obligatoria)
- *  - FIREBASE_DB_SECRET : (Opcional) Secreto/token de Firebase cuando cierres .write en las reglas de RTDB
+ *  - ADMIN_CLAVE        : Clave exclusiva de administrador (distinta de NIVEL3_CLAVE)
+ *  - FIREBASE_DB_SECRET : Secreto/token de Firebase cuando .write esté cerrado en RTDB
  */
 
 const crypto = require('crypto');
 
 const rateMap = new Map();
 const WINDOW_MS = 5 * 60 * 1000;
-const MAX_WRITES = 30;
+const MAX_WRITES = 25;
 const FIREBASE_STORIES_URL = 'https://blackstoriesrealtime-default-rtdb.firebaseio.com/stories.json';
+
+function getClientIp(req) {
+  return String(
+    req.headers['x-vercel-forwarded-for'] ||
+    req.headers['x-real-ip'] ||
+    req.socket?.remoteAddress ||
+    'unknown'
+  ).split(',')[0].trim();
+}
 
 function isRateLimited(ip) {
   const now = Date.now();
@@ -79,14 +88,13 @@ module.exports = async function handler(req, res) {
     return res.status(405).json({ ok: false, error: 'Método no permitido.' });
   }
 
-  const ip = String(req.headers['x-forwarded-for'] || req.socket?.remoteAddress || 'unknown').split(',')[0].trim();
-  if (isRateLimited(ip)) {
+  if (isRateLimited(getClientIp(req))) {
     return res.status(429).json({ ok: false, error: 'Demasiadas operaciones. Intenta de nuevo en unos minutos.' });
   }
 
-  const expected = String(process.env.NIVEL3_CLAVE || '').trim();
-  if (!expected) {
-    return res.status(500).json({ ok: false, error: 'Falta configurar NIVEL3_CLAVE en Vercel.' });
+  const adminKey = String(process.env.ADMIN_CLAVE || '').trim();
+  if (!adminKey) {
+    return res.status(503).json({ ok: false, error: 'Guardado administrativo no disponible en este momento.' });
   }
 
   let body = req.body;
@@ -95,7 +103,7 @@ module.exports = async function handler(req, res) {
   }
 
   const provided = String(body?.code || '').trim();
-  if (!provided || !safeEqual(provided.toLowerCase(), expected.toLowerCase())) {
+  if (!provided || !safeEqual(provided, adminKey)) {
     return res.status(401).json({ ok: false, error: 'No autorizado.' });
   }
 
@@ -115,11 +123,11 @@ module.exports = async function handler(req, res) {
     });
 
     if (!fbResp.ok) {
-      return res.status(502).json({ ok: false, error: 'Firebase rechazó la escritura. Revisa reglas o FIREBASE_DB_SECRET.' });
+      return res.status(502).json({ ok: false, error: 'No se pudo completar el guardado remoto. Intenta de nuevo.' });
     }
 
     return res.status(200).json({ ok: true, count: cleanCases.length });
   } catch (_) {
-    return res.status(500).json({ ok: false, error: 'Error al guardar en Firebase.' });
+    return res.status(500).json({ ok: false, error: 'Error interno al guardar los cambios.' });
   }
 };

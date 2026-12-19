@@ -1,17 +1,27 @@
 /**
  * Vercel Serverless Function: /api/verificar-wompi
  * Verifica directamente con la API oficial de Wompi si una transacción (?id=...)
- * fue APROBADA y cumple el monto mínimo de donación en COP para entregar la clave del Nivel 3.
+ * fue APROBADA, pertenece a nuestro link de pago oficial y cumple el monto mínimo en COP.
  *
- * Variables de entorno requeridas en Vercel:
- *  - NIVEL3_CLAVE     : Clave secreta de acceso al Nivel 3 (obligatoria en producción)
- *  - WOMPI_MIN_COP    : Monto mínimo en pesos colombianos (opcional, por defecto 20000)
- *  - WOMPI_ENV        : 'production' (por defecto) o 'sandbox'
+ * Variables de entorno en Vercel:
+ *  - NIVEL3_CLAVE          : Clave de acceso de jugadores al Nivel 3 (obligatoria, distinta de ADMIN_CLAVE)
+ *  - WOMPI_PAYMENT_LINK_ID : ID del link de pago oficial de BlackStories (por defecto '7oG6B8')
+ *  - WOMPI_MIN_COP         : Monto mínimo en pesos colombianos (opcional, por defecto 20000)
+ *  - WOMPI_ENV             : 'production' (por defecto) o 'sandbox'
  */
 
 const rateMap = new Map();
 const WINDOW_MS = 5 * 60 * 1000;
-const MAX_REQ = 30;
+const MAX_REQ = 25;
+
+function getClientIp(req) {
+  return String(
+    req.headers['x-vercel-forwarded-for'] ||
+    req.headers['x-real-ip'] ||
+    req.socket?.remoteAddress ||
+    'unknown'
+  ).split(',')[0].trim();
+}
 
 function isRateLimited(ip) {
   const now = Date.now();
@@ -35,8 +45,7 @@ module.exports = async function handler(req, res) {
     return res.status(405).json({ ok: false, error: 'Método no permitido. Usa GET.' });
   }
 
-  const ip = String(req.headers['x-forwarded-for'] || req.socket?.remoteAddress || 'unknown').split(',')[0].trim();
-  if (isRateLimited(ip)) {
+  if (isRateLimited(getClientIp(req))) {
     return res.status(429).json({ ok: false, approved: false, status: 'RATE_LIMITED', error: 'Demasiadas consultas. Intenta en unos minutos.' });
   }
 
@@ -52,6 +61,7 @@ module.exports = async function handler(req, res) {
 
   const minCop = Math.max(1000, Number(process.env.WOMPI_MIN_COP) || 20000);
   const minAmountInCents = minCop * 100;
+  const expectedLinkId = String(process.env.WOMPI_PAYMENT_LINK_ID || '7oG6B8').trim();
 
   try {
     const wompiResp = await fetch(`${wompiBaseUrl}${encodeURIComponent(rawId)}`, {
@@ -73,7 +83,7 @@ module.exports = async function handler(req, res) {
         ok: false,
         approved: false,
         status: 'UPSTREAM_ERROR',
-        error: 'No se pudo consultar Wompi en este momento. Intenta de nuevo en unos segundos.'
+        error: 'No se pudo consultar la pasarela de pago en este momento. Intenta de nuevo en unos segundos.'
       });
     }
 
@@ -85,7 +95,7 @@ module.exports = async function handler(req, res) {
         ok: false,
         approved: false,
         status: 'INVALID_RESPONSE',
-        error: 'Respuesta inesperada de Wompi.'
+        error: 'Respuesta inesperada de la pasarela de pago.'
       });
     }
 
@@ -94,15 +104,27 @@ module.exports = async function handler(req, res) {
     const amountInCents = Number(tx.amount_in_cents) || 0;
     const amountCop = Math.round(amountInCents / 100);
     const reference = String(tx.reference || '');
+    const txLinkId = String(tx.payment_link_id || '').trim();
 
     const isApproved = status === 'APPROVED';
-    const meetsMinimum = currency === 'COP' && amountInCents >= minAmountInCents;
+    const matchesMerchantLink = !expectedLinkId || txLinkId === expectedLinkId;
+    const meetsMinimum = currency === 'COP' && amountInCents >= minAmountInCents && matchesMerchantLink;
+
+    if (isApproved && !matchesMerchantLink) {
+      return res.status(403).json({
+        ok: false,
+        approved: false,
+        meetsMinimum: false,
+        status: 'INVALID_MERCHANT',
+        error: 'Esta transacción no corresponde al enlace oficial de BlackStories.'
+      });
+    }
 
     if (isApproved && meetsMinimum) {
       const accessCode = process.env.NIVEL3_CLAVE ? String(process.env.NIVEL3_CLAVE).trim() : '';
 
       if (!accessCode) {
-        return res.status(500).json({
+        return res.status(503).json({
           ok: false,
           approved: true,
           meetsMinimum: true,
@@ -110,8 +132,7 @@ module.exports = async function handler(req, res) {
           amountCop,
           currency,
           reference,
-          missingConfig: true,
-          error: 'Pago aprobado, pero falta configurar la variable NIVEL3_CLAVE en Vercel.'
+          error: 'Tu pago fue aprobado, pero la entrega automática está en mantenimiento. Escríbenos a ronaldf18@hotmail.com con tu comprobante.'
         });
       }
 
@@ -139,12 +160,12 @@ module.exports = async function handler(req, res) {
       reference,
       accessCode: null
     });
-  } catch (err) {
+  } catch (_) {
     return res.status(500).json({
       ok: false,
       approved: false,
       status: 'SERVER_ERROR',
-      error: 'Error interno al verificar la transacción con Wompi.'
+      error: 'Error interno al verificar la transacción. Intenta de nuevo en unos momentos.'
     });
   }
 };

@@ -1,14 +1,24 @@
 /**
  * Vercel Serverless Function: /api/validar-clave
- * Valida en el servidor la clave de acceso (Nivel 3 / Panel Administrador)
- * contra process.env.NIVEL3_CLAVE sin exponerla jamás en el HTML del navegador.
+ * Valida claves en el servidor separando:
+ *  - scope: 'nivel3' -> contra process.env.NIVEL3_CLAVE (o ADMIN_CLAVE)
+ *  - scope: 'admin'  -> exclusivamente contra process.env.ADMIN_CLAVE
  */
 
 const crypto = require('crypto');
 
 const rateMap = new Map();
 const WINDOW_MS = 5 * 60 * 1000;
-const MAX_ATTEMPTS = 12;
+const MAX_ATTEMPTS = 10;
+
+function getClientIp(req) {
+  return String(
+    req.headers['x-vercel-forwarded-for'] ||
+    req.headers['x-real-ip'] ||
+    req.socket?.remoteAddress ||
+    'unknown'
+  ).split(',')[0].trim();
+}
 
 function isRateLimited(ip) {
   const now = Date.now();
@@ -39,25 +49,38 @@ module.exports = async function handler(req, res) {
     return res.status(405).json({ ok: false, error: 'Método no permitido.' });
   }
 
-  const ip = String(req.headers['x-forwarded-for'] || req.socket?.remoteAddress || 'unknown').split(',')[0].trim();
-  if (isRateLimited(ip)) {
+  if (isRateLimited(getClientIp(req))) {
     return res.status(429).json({ ok: false, valid: false, error: 'Demasiados intentos. Espera unos minutos e intenta de nuevo.' });
-  }
-
-  const expected = String(process.env.NIVEL3_CLAVE || '').trim();
-  if (!expected) {
-    return res.status(500).json({ ok: false, valid: false, error: 'Falta configurar NIVEL3_CLAVE en Vercel.' });
   }
 
   let body = req.body;
   if (typeof body === 'string') {
     try { body = JSON.parse(body); } catch (_) { body = {}; }
   }
+
+  const scope = body?.scope === 'admin' ? 'admin' : 'nivel3';
   const provided = String(body?.code || '').trim();
-  if (!provided || provided.length > 64) {
+  if (!provided || provided.length > 128) {
     return res.status(400).json({ ok: false, valid: false, error: 'Clave inválida.' });
   }
 
-  const isValid = safeEqual(provided.toLowerCase(), expected.toLowerCase());
-  return res.status(isValid ? 200 : 401).json({ ok: true, valid: isValid });
+  const level3Key = String(process.env.NIVEL3_CLAVE || '').trim();
+  const adminKey = String(process.env.ADMIN_CLAVE || '').trim();
+
+  if (scope === 'admin') {
+    if (!adminKey) {
+      return res.status(503).json({ ok: false, valid: false, error: 'Acceso de administración no disponible en este momento.' });
+    }
+    const isValid = safeEqual(provided, adminKey);
+    return res.status(isValid ? 200 : 401).json({ ok: true, valid: isValid, scope: 'admin' });
+  }
+
+  if (!level3Key && !adminKey) {
+    return res.status(503).json({ ok: false, valid: false, error: 'Servicio temporalmente no disponible. Intenta más tarde.' });
+  }
+
+  const isValid =
+    (level3Key && safeEqual(provided.toLowerCase(), level3Key.toLowerCase())) ||
+    (adminKey && safeEqual(provided, adminKey));
+  return res.status(isValid ? 200 : 401).json({ ok: true, valid: isValid, scope: 'nivel3' });
 };

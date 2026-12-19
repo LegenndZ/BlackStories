@@ -1,0 +1,17 @@
+# BlackStories — Misterios de Pensamiento Lateral
+
+> Juego web interactivo (PWA) de acertijos oscuros y pensamiento lateral para jugar gratis con amigos en modalidad presencial o en Modo En Vivo desde el celular.
+
+## Qué es BlackStories
+BlackStories es una aplicación web creada en Colombia por Ronald Moreno donde un jugador asume el rol de **Sherlock** (conoce el enigma y la solución) y el resto del grupo actúa como **Detectives**, haciendo preguntas cerradas que solo pueden responderse con **SÍ**, **NO** o **IRRELEVANTE** hasta descubrir qué ocurrió realmente.
+
+## Modos de juego y beneficios principales
+- **Gratis para empezar:** 8 casos completos gratuitos en Nivel 1 (misterios clásicos) y Nivel 2 (giros inesperados).
+- **Modo Presencial:** Ideal para reuniones, fiestas, viajes y dinámicas rompehielos desde un solo celular.
+- **Modo En Vivo (Multijugador en tiempo real):** Un anfitrión (*Sherlock*) crea una sala y sincroniza en vivo la pantalla de los *Detectives* en sus propios celulares.
+- **PWA instalable y sin internet:** Se puede instalar en el celular y jugar casos gratuitos incluso sin conexión.
+- **Nivel 3 y Nivel Extra:** Casos avanzados desbloqueables mediante aporte único en pesos colombianos (Wompi o Bre-B).
+
+## Enlaces principales
+- Aplicación web: https://blackstories-two.vercel.app/
+- Contacto y soporte: mailto:ronaldf18@hotmail.com

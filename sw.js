@@ -1,4 +1,4 @@
-const CACHE_NAME = 'blackstories-pwa-v12';
+const CACHE_NAME = 'blackstories-pwa-v13';
 
 const PRECACHE_URLS = [
   './',
@@ -15,8 +15,7 @@ const PRECACHE_URLS = [
   './assets/tutorial/scene2-modes.jpg',
   './assets/tutorial/scene3-bar.jpg',
   './assets/tutorial/scene4-interrogation.jpg',
-  './assets/tutorial/scene5-solved.jpg',
-  './assets/tutorial/sherlock-voz.wav'
+  './assets/tutorial/scene5-solved.jpg'
 ];
 
 self.addEventListener('install', (event) => {
